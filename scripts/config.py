@@ -8,6 +8,9 @@ import glob
 from typing import Optional
 
 
+DATA_PROVIDER_CHOICES = {"akshare", "tushare", "auto"}
+
+
 def _load_env_file() -> None:
     """Load .env file from project root if it exists."""
     env_path = os.path.join(os.path.dirname(__file__), "..", ".env")
@@ -42,7 +45,8 @@ def get_token() -> str:
         raise RuntimeError(
             "TUSHARE_TOKEN is not set.\n"
             "Option 1: Copy .env.sample to .env and fill in your token\n"
-            "Option 2: export TUSHARE_TOKEN='your_token_here'\n"
+            "Option 2: export TUSHARE_TOKEN='your_token_here' (macOS/Linux)\n"
+            "Option 3: $env:TUSHARE_TOKEN='your_token_here' (Windows PowerShell)\n"
             "Get a token at: https://tushare.pro/register"
         )
     return token
@@ -56,6 +60,32 @@ def get_api_url() -> Optional[str]:
     """
     _load_env_file()
     return os.environ.get("TUSHARE_API_URL") or None
+
+
+def validate_data_provider(value: str) -> str:
+    """Validate and normalize a market data provider name.
+
+    Accepted values are ``akshare``, ``tushare``, and ``auto``.
+    """
+    normalized = value.strip().lower()
+    if normalized not in DATA_PROVIDER_CHOICES:
+        choices = ", ".join(sorted(DATA_PROVIDER_CHOICES))
+        raise ValueError(
+            f"Invalid DATA_PROVIDER: '{value}'. Expected one of: {choices}."
+        )
+    return normalized
+
+
+def get_data_provider(default: str = "akshare") -> str:
+    """Get the configured market data provider.
+
+    Defaults to AKShare so the project can run without a Tushare token.
+    This intentionally does not call get_token(); Tushare credentials are
+    only required when the Tushare provider is actually selected and used.
+    """
+    _load_env_file()
+    provider = os.environ.get("DATA_PROVIDER", default)
+    return validate_data_provider(provider)
 
 
 def validate_stock_code(code: str) -> str:

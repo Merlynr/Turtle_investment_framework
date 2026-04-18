@@ -732,7 +732,7 @@ class TestSUBExtraction:
         # With hints: override to page 15
         with tempfile.TemporaryDirectory() as tmpdir:
             hints_path = os.path.join(tmpdir, "toc_hints.json")
-            with open(hints_path, "w") as f:
+            with open(hints_path, "w", encoding="utf-8") as f:
                 json.dump({"SUB": {"page": 15, "title": "主要控股参股公司"}}, f)
 
             hints = _load_hints(hints_path)

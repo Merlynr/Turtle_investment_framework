@@ -4,7 +4,14 @@ import os
 
 import pytest
 
-from config import get_token, validate_stock_code, check_local_pdf, validate_pdf
+from config import (
+    get_data_provider,
+    get_token,
+    validate_data_provider,
+    validate_stock_code,
+    check_local_pdf,
+    validate_pdf,
+)
 
 
 # --- get_token() ---
@@ -60,6 +67,48 @@ class TestGetToken:
         monkeypatch.setattr(config_mod, "__file__", str(scripts_dir / "config.py"))
         assert get_token() == "valid_token"
         monkeypatch.delenv("TUSHARE_TOKEN", raising=False)
+
+
+# --- get_data_provider() ---
+
+class TestDataProviderConfig:
+    def test_defaults_to_akshare_without_tushare_token(self, monkeypatch):
+        monkeypatch.delenv("DATA_PROVIDER", raising=False)
+        monkeypatch.delenv("TUSHARE_TOKEN", raising=False)
+        assert get_data_provider() == "akshare"
+
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("TUSHARE", "tushare"),
+            ("AkShare", "akshare"),
+            (" auto ", "auto"),
+        ],
+    )
+    def test_normalizes_provider_values(self, monkeypatch, raw, expected):
+        monkeypatch.setenv("DATA_PROVIDER", raw)
+        monkeypatch.delenv("TUSHARE_TOKEN", raising=False)
+        assert get_data_provider() == expected
+
+    def test_validate_data_provider_rejects_invalid_value(self):
+        with pytest.raises(ValueError) as exc:
+            validate_data_provider("bad")
+        message = str(exc.value)
+        assert "akshare" in message
+        assert "tushare" in message
+        assert "auto" in message
+
+    def test_loads_provider_from_env_file_without_tushare_token(self, monkeypatch, tmp_path):
+        scripts_dir = tmp_path / "scripts"
+        scripts_dir.mkdir()
+        env_file = tmp_path / ".env"
+        env_file.write_text("DATA_PROVIDER=TUSHARE\n", encoding="utf-8")
+        monkeypatch.delenv("DATA_PROVIDER", raising=False)
+        monkeypatch.delenv("TUSHARE_TOKEN", raising=False)
+        import config as config_mod
+        monkeypatch.setattr(config_mod, "__file__", str(scripts_dir / "config.py"))
+        assert get_data_provider() == "tushare"
+        monkeypatch.delenv("DATA_PROVIDER", raising=False)
 
 
 # --- validate_stock_code() ---

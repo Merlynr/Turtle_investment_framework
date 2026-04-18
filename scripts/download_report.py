@@ -158,6 +158,7 @@ def download_annual_report(url, save_path, max_retries=DEFAULT_MAX_RETRIES):
             tmp_path = save_path + ".tmp"
             total_size = 0
             first_chunk = True
+            validation_error = None
 
             with open(tmp_path, "wb") as f:
                 for chunk in response.iter_content(chunk_size=8192):
@@ -165,15 +166,18 @@ def download_annual_report(url, save_path, max_retries=DEFAULT_MAX_RETRIES):
                         # Validate PDF magic bytes on first chunk
                         if first_chunk:
                             if not chunk[:5].startswith(PDF_MAGIC_BYTES):
-                                os.remove(tmp_path)
-                                return (
-                                    False,
-                                    "PDF validation failed: file does not start with %PDF- magic bytes",
-                                    0,
+                                validation_error = (
+                                    "PDF validation failed: file does not start with %PDF- magic bytes"
                                 )
+                                break
                             first_chunk = False
                         f.write(chunk)
                         total_size += len(chunk)
+
+            if validation_error:
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+                return False, validation_error, 0
 
             # Rename tmp to final
             if os.path.exists(save_path):

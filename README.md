@@ -96,15 +96,32 @@ v2.0 采用 **共享模块 + 策略专属模块** 的分层架构，定性分析
 
 **首次安装：**
 
+macOS / Linux / Git Bash：
+
 ```bash
-git clone https://github.com/terancejiang/Turtle_investment_framework.git
+git clone https://github.com/Merlynr/Turtle_investment_framework.git
 cd Turtle_investment_framework
 
 # 一键初始化（创建 venv、安装依赖、验证环境）
 bash init.sh
 ```
 
+Windows PowerShell：
+
+```powershell
+git clone https://github.com/Merlynr/Turtle_investment_framework.git
+cd Turtle_investment_framework
+
+# 如遇到脚本执行策略限制，先在当前会话允许本地脚本
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+# 一键初始化（创建 venv、安装依赖、验证环境）
+.\init.ps1
+```
+
 **更新已有项目：**
+
+macOS / Linux / Git Bash：
 
 ```bash
 cd Turtle_investment_framework
@@ -114,7 +131,17 @@ git pull
 bash init.sh --force-install
 ```
 
-`init.sh` 会自动完成：
+Windows PowerShell：
+
+```powershell
+cd Turtle_investment_framework
+git pull
+
+# 重新安装依赖（确保新增的包被安装）
+.\init.ps1 -ForceInstall
+```
+
+`init.sh` / `init.ps1` 会自动完成：
 1. 查找系统中 Python >= 3.10，创建 `.venv`
 2. 安装 `requirements.txt` 中的依赖
 3. 检查 `TUSHARE_TOKEN` 环境变量
@@ -128,10 +155,24 @@ cp .env.sample .env
 # TUSHARE_TOKEN=your_token_here
 ```
 
+Windows PowerShell：
+
+```powershell
+Copy-Item .env.sample .env
+# 编辑 .env，填入你的 Token
+# TUSHARE_TOKEN=your_token_here
+```
+
 或者直接设置环境变量：
 
 ```bash
 export TUSHARE_TOKEN='your_token_here'
+```
+
+Windows PowerShell：
+
+```powershell
+$env:TUSHARE_TOKEN='your_token_here'
 ```
 
 ## 使用方法
